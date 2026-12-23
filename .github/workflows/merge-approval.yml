@@ -1,0 +1,23 @@
+name: Merge approval
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+concurrency:
+  group: merge-approval-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance:
+    name: Owner acceptance
+    runs-on: ubuntu-latest
+    environment: merge-approval
+    steps:
+      - name: Record approved revision
+        env:
+          REVISION: ${{ github.event.pull_request.head.sha }}
+        run: echo "Approved revision $REVISION"
